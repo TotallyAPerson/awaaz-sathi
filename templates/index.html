@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awaaz Sathi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- Shared prefs bar (language + large text), shown on the sign-in page too -->
+  <template id="prefsTpl">
+    <div class="prefs">
+      <label class="pref-lang"><span class="sr-only" data-i18n="language"></span>
+        <select class="lang-select" aria-label="Language">
+          <option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option>
+          <option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="ml">മലയാളം</option>
+          <option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option>
+          <option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option>
+          <option value="as">অসমীয়া</option><option value="kok">कोंकणी</option><option value="mai">मैथिली</option><option value="ne">नेपाली</option>
+        </select>
+      </label>
+      <button type="button" class="chip large-toggle" aria-pressed="false"><span class="aa">A<span>A</span></span> <span data-i18n="large_text"></span></button>
+    </div>
+  </template>
+
+  <!-- Sign in -->
+  <section id="login" class="login hidden">
+    <div class="login-art" aria-hidden="true">
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="login-panel">
+      <div class="prefs-slot"></div>
+      <form id="loginForm" class="login-card">
+        <div class="brand big"><span class="logo">आ</span><span>Awaaz Sathi</span></div>
+        <p class="muted" data-i18n="app_tagline"></p>
+        <label><span data-i18n="username"></span> <input name="username" autocomplete="username" value="staff" required></label>
+        <label><span data-i18n="password"></span> <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary wide" type="submit" data-i18n="sign_in"></button>
+        <p class="hint" data-i18n="demo_accounts"></p>
+        <p id="loginError" class="error" role="alert"></p>
+        <p class="hint built" data-i18n="built_on"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">आ</span><span>Awaaz Sathi</span></div>
+      <nav id="nav">
+        <button data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_dashboard"></span></button>
+        <button data-view="live"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2zM15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2"/></svg><span data-i18n="nav_live"></span></button>
+        <button data-view="verify"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-i18n="nav_verify"></span></button>
+        <button data-view="queue"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6M17 14l2 2 3-4"/></svg><span data-i18n="nav_queue"></span><span class="nav-count hidden" id="queueCount"></span></button>
+        <button data-view="residents"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/></svg><span data-i18n="nav_residents"></span></button>
+        <button data-view="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg><span data-i18n="nav_history"></span></button>
+        <button data-view="calibration"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span data-i18n="nav_calibration"></span></button>
+      </nav>
+      <div class="side-foot">
+        <button id="modeBadge" class="mode-pill"></button>
+        <div class="who"><span class="avatar" id="staffInitial"></span><span id="staffName"></span></div>
+        <button id="logoutBtn" class="link-btn" data-i18n="sign_out"></button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <h1 id="pageTitle"></h1>
+        <div class="prefs-slot"></div>
+      </header>
+      <div id="demoBanner" class="banner hidden" data-i18n="demo_banner"></div>
+
+      <main>
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view">
+          <div class="stats" id="stats"></div>
+          <div class="grid2">
+            <div class="card"><h2 data-i18n="needs_attention"></h2><div id="alerts"></div></div>
+            <div class="card quick">
+              <h2 data-i18n="quick_start"></h2>
+              <ol class="steps-list"><li data-i18n="qs1"></li><li data-i18n="qs2"></li><li data-i18n="qs3"></li><li data-i18n="qs4"></li></ol>
+              <button id="seedBtn" class="btn accent" data-i18n="load_demo"></button>
+            </div>
+          </div>
+          <div class="card"><h2 data-i18n="recent_checks"></h2><div id="recent"></div></div>
+        </section>
+
+        <!-- Live call -->
+        <section id="view-live" class="view hidden">
+          <p class="lead" data-i18n="live_lead"></p>
+          <div class="grid-live">
+            <form id="liveForm" class="card">
+              <label><span data-i18n="claimed_contact"></span><select id="liveContact"></select></label>
+              <label><span data-i18n="asking_for"></span><select id="liveRequest" class="rt-select"></select></label>
+              <label><span data-i18n="caller_lang"></span><select id="liveLang" class="caller-lang"></select></label>
+              <fieldset class="seg">
+                <legend data-i18n="live_source"></legend>
+                <label class="seg-opt"><input type="radio" name="src" value="mic" checked><span data-i18n="live_src_mic"></span></label>
+                <label class="seg-opt"><input type="radio" name="src" value="clip"><span data-i18n="live_src_clip"></span></label>
+                <label class="seg-opt"><input type="radio" name="src" value="file"><span data-i18n="live_src_file"></span></label>
+              </fieldset>
+              <select id="liveClip" class="hidden"></select>
+              <input type="file" id="liveFile" class="hidden" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac">
+              <p class="hint" id="liveSrcHint"></p>
+              <button class="btn accent big" id="liveStart" type="submit"><span class="dot"></span> <span data-i18n="live_start"></span></button>
+              <p class="hint" id="liveCaps"></p>
+            </form>
+            <div class="card live-panel" id="livePanel"></div>
+          </div>
+          <div id="liveResult"></div>
+        </section>
+
+        <!-- Review queue -->
+        <section id="view-queue" class="view hidden">
+          <p class="lead" data-i18n="queue_lead"></p>
+          <div class="card queue-tools">
+            <input id="queueSearch" type="search" data-i18n-ph="queue_search_ph" aria-label="Search">
+            <label class="inline"><span data-i18n="queue_sort"></span> <select id="queueSort"></select></label>
+            <div id="queueChips" class="chips"></div>
+          </div>
+          <div id="queueList"></div>
+        </section>
+
+        <!-- Verify -->
+        <section id="view-verify" class="view hidden">
+          <p class="lead" data-i18n="verify_lead"></p>
+          <form id="verifyForm" class="card">
+            <div class="grid2 tight">
+              <label><span data-i18n="claimed_contact"></span><select name="contact_id" id="verifyContact"></select></label>
+              <label><span data-i18n="asking_for"></span><select name="request_type" id="verifyRequest" class="rt-select"></select></label>
+              <label><span data-i18n="caller_lang"></span><select id="verifyLang" class="caller-lang"></select></label>
+            </div>
+            <div class="audio-input" data-kind="verify"></div>
+            <button class="btn accent big" type="submit" id="verifyBtn" data-i18n="check_voice"></button>
+          </form>
+          <div id="verifyResult"></div>
+        </section>
+
+        <!-- Residents -->
+        <section id="view-residents" class="view hidden">
+          <form id="residentForm" class="card inline-form">
+            <label><span data-i18n="resident_name"></span><input name="name" required data-i18n-ph="resident_name_ph"></label>
+            <label><span data-i18n="room"></span><input name="room" data-i18n-ph="room_ph"></label>
+            <button class="btn primary" type="submit" data-i18n="add_resident"></button>
+          </form>
+          <div id="residentList"></div>
+        </section>
+
+        <!-- History -->
+        <section id="view-history" class="view hidden">
+          <div class="card"><div id="historyTable"></div></div>
+        </section>
+
+        <!-- Calibration -->
+        <section id="view-calibration" class="view hidden">
+          <p class="lead" data-i18n="cal_lead"></p>
+          <div class="grid-cal">
+            <form id="calForm" class="card">
+              <h2 data-i18n="cal_step1"></h2>
+              <label><span data-i18n="cal_contact"></span><select id="calContact"></select></label>
+              <fieldset class="seg">
+                <legend data-i18n="cal_whose"></legend>
+                <label class="seg-opt"><input type="radio" name="label" value="same" checked><span data-i18n="cal_same"></span></label>
+                <label class="seg-opt"><input type="radio" name="label" value="different"><span data-i18n="cal_different"></span></label>
+              </fieldset>
+              <div class="audio-input" data-kind="verify" id="calAudio"></div>
+              <button class="btn primary" type="submit" id="calBtn" data-i18n="cal_add"></button>
+              <p class="hint" data-i18n="cal_credit_note"></p>
+            </form>
+            <div class="card">
+              <h2 data-i18n="cal_chart_title"></h2>
+              <div id="calChart"></div>
+              <h2 class="mt" data-i18n="cal_step3"></h2>
+              <div id="calZone"></div>
+            </div>
+          </div>
+          <div class="card"><h2 data-i18n="cal_samples"></h2><div id="calTable"></div></div>
+        </section>
+      </main>
+      <footer class="foot" data-i18n="footer"></footer>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
+  <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+
+  <template id="audioInputTpl">
+    <div class="tabs" role="tablist">
+      <button type="button" data-src="record" class="active">🎙 <span data-i18n="tab_record"></span></button>
+      <button type="button" data-src="upload">📁 <span data-i18n="tab_upload"></span></button>
+      <button type="button" data-src="demo">🎧 <span data-i18n="tab_demo"></span></button>
+    </div>
+    <div class="src src-record">
+      <button type="button" class="btn rec-btn"><span class="dot"></span> <span class="rec-label" data-i18n="start_rec"></span></button>
+      <span class="rec-timer">0.0 s</span>
+      <p class="hint rec-hint"></p>
+    </div>
+    <div class="src src-upload hidden"><input type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac"></div>
+    <div class="src src-demo hidden"><select class="demo-select"></select></div>
+    <audio class="preview hidden" controls></audio>
+    <div class="quality"></div>
+  </template>
+
+  <script src="{{ url_for('static', filename='i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='i18n-extra.js') }}"></script>
+  <script src="{{ url_for('static', filename='i18n-more-south.js') }}"></script>
+  <script src="{{ url_for('static', filename='i18n-more-west-east.js') }}"></script>
+  <script src="{{ url_for('static', filename='i18n-more-north.js') }}"></script>
+  <script src="{{ url_for('static', filename='i18n-more-extra.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

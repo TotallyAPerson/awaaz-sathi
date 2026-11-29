@@ -1,0 +1,7 @@
+flask>=3.0
+requests>=2.31
+# Live call check (WebSocket from the browser, and relay to the Eidos live-call stream)
+flask-sock>=0.7
+websockets>=12.0
+# Voice pitch for the child / adult hint
+numpy>=1.24
